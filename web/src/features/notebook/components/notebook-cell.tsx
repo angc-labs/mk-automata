@@ -181,7 +181,7 @@ export function NotebookCell({
           </div>
 
           {activeGraph && (
-            <AutomataViewer graph={activeGraph} activeStateIds={activeStates} className="w-full h-84" />
+            <AutomataViewer graph={activeGraph} activeStateIds={activeStates} className="w-full h-[440px]" />
           )}
 
           <SimulationPlayer

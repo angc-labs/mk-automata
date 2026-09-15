@@ -15,6 +15,7 @@ import {
 import { StateNode } from '../nodes/state-node';
 import { convertGraphToFlow } from '../utils/graph-converter';
 import { Plus, Minus, Maximize2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const nodeTypes: NodeTypes = {
   state: StateNode,
@@ -33,23 +34,31 @@ function AutomataViewerContent({
   className,
 }: AutomataViewerContentProps) {
   const { fitView, zoomIn, zoomOut } = useReactFlow();
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const initial = React.useMemo(() => convertGraphToFlow(graph, activeStateIds), [graph]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>(initial.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges);
 
   React.useEffect(() => {
     const { nodes: flowNodes, edges: flowEdges } = convertGraphToFlow(graph, activeStateIds);
     setNodes(flowNodes);
     setEdges(flowEdges);
+  }, [graph, activeStateIds, setNodes, setEdges]);
 
+  React.useEffect(() => {
     const timer = setTimeout(() => {
-      fitView({ padding: 0.25, duration: 300 });
-    }, 40);
-
+      fitView({ padding: 0.25, duration: 250 });
+    }, 60);
     return () => clearTimeout(timer);
-  }, [graph, activeStateIds, fitView, setNodes, setEdges]);
+  }, [graph, fitView]);
 
   return (
-    <div className={className ?? 'relative w-full h-96 bg-[#07080a] rounded-xl border border-[#1a1d24] overflow-hidden'}>
+    <div
+      className={cn(
+        'relative w-full h-[440px] min-h-[400px] bg-[#07080a] rounded-xl border border-[#1a1d24] overflow-hidden',
+        className
+      )}
+      style={{ height: '440px', minHeight: '400px' }}
+    >
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -57,7 +66,8 @@ function AutomataViewerContent({
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
         fitView
-        minZoom={0.2}
+        fitViewOptions={{ padding: 0.25 }}
+        minZoom={0.15}
         maxZoom={2.5}
       >
         <Background variant={BackgroundVariant.Dots} color="#1f2430" gap={18} size={1.2} />
@@ -79,7 +89,7 @@ function AutomataViewerContent({
           <Minus className="w-3.5 h-3.5" />
         </button>
         <button
-          onClick={() => fitView({ padding: 0.25, duration: 300 })}
+          onClick={() => fitView({ padding: 0.25, duration: 250 })}
           title="Ajustar vista"
           className="p-2 text-slate-400 hover:text-white transition-colors cursor-pointer"
         >
@@ -103,8 +113,14 @@ export interface AutomataViewerProps {
 
 // visualizador de automatas con estetica dark inspirada en terminal
 export function AutomataViewer({ graph, activeStateIds, className }: AutomataViewerProps) {
+  const graphKey = React.useMemo(() => {
+    const nodeIds = (graph?.nodes || []).map((n) => n.id).join('-');
+    const edgeLen = graph?.edges?.length || 0;
+    return `${nodeIds}_${edgeLen}`;
+  }, [graph]);
+
   return (
-    <ReactFlowProvider>
+    <ReactFlowProvider key={graphKey}>
       <AutomataViewerContent graph={graph} activeStateIds={activeStateIds} className={className} />
     </ReactFlowProvider>
   );

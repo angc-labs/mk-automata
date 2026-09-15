@@ -1,5 +1,5 @@
 import type { GraphJsonDto } from 'mk-automata-lib';
-import type { Edge, Node } from '@xyflow/react';
+import { MarkerType, type Edge, type Node } from '@xyflow/react';
 import { computeDagreLayout } from '../layout/dagre-layout';
 
 export interface ConvertGraphResult {
@@ -12,6 +12,10 @@ export function convertGraphToFlow(
   graph: GraphJsonDto,
   activeStateIds: string[] = []
 ): ConvertGraphResult {
+  if (!graph || !Array.isArray(graph.nodes)) {
+    return { nodes: [], edges: [] };
+  }
+
   const activeSet = new Set(activeStateIds);
 
   const rawNodes: Node[] = graph.nodes.map((n) => ({
@@ -28,7 +32,7 @@ export function convertGraphToFlow(
 
   const edgeMap = new Map<string, string[]>();
 
-  graph.edges.forEach((e) => {
+  (graph.edges || []).forEach((e) => {
     const key = `${e.source}__${e.target}`;
     if (!edgeMap.has(key)) {
       edgeMap.set(key, []);
@@ -39,7 +43,17 @@ export function convertGraphToFlow(
     }
   });
 
-  const rawEdges: Edge[] = [];
+  const dummyEdges: Edge[] = [];
+  edgeMap.forEach((_, key) => {
+    const [source, target] = key.split('__');
+    dummyEdges.push({ id: `d_${key}`, source, target });
+  });
+
+  const layoutedNodes = computeDagreLayout(rawNodes, dummyEdges);
+  const nodeMap = new Map<string, Node>();
+  layoutedNodes.forEach((n) => nodeMap.set(n.id, n));
+
+  const edges: Edge[] = [];
   let edgeIndex = 0;
 
   edgeMap.forEach((symbols, key) => {
@@ -48,27 +62,53 @@ export function convertGraphToFlow(
     const isSelfLoop = source === target;
     const isTraversed = activeSet.has(target);
 
-    rawEdges.push({
+    const sourceNode = nodeMap.get(source);
+    const targetNode = nodeMap.get(target);
+    const isBackward = sourceNode && targetNode && sourceNode.position.x > targetNode.position.x;
+
+    let sourceHandle = 'right-source';
+    let targetHandle = 'left-target';
+    let edgeType = 'bezier';
+
+    if (isSelfLoop) {
+      sourceHandle = 'top-source';
+      targetHandle = 'right-target';
+      edgeType = 'smoothstep';
+    } else if (isBackward) {
+      sourceHandle = 'bottom-source';
+      targetHandle = 'bottom-target';
+      edgeType = 'smoothstep';
+    }
+
+    edges.push({
       id: `edge_${edgeIndex++}`,
       source,
       target,
+      sourceHandle,
+      targetHandle,
       label,
-      type: isSelfLoop ? 'smoothstep' : 'bezier',
+      type: edgeType,
       animated: isTraversed,
       style: {
-        strokeWidth: isTraversed ? 2.2 : 1.6,
+        strokeWidth: isTraversed ? 2.4 : 1.6,
         stroke: isTraversed ? '#f59e0b' : '#334155',
         strokeDasharray: isTraversed ? '6,4' : undefined,
       },
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        width: 14,
+        height: 14,
+        color: isTraversed ? '#f59e0b' : '#64748b',
+      },
       labelStyle: {
-        fill: isTraversed ? '#f59e0b' : '#94a3b8',
+        fill: isTraversed ? '#f59e0b' : '#cbd5e1',
         fontWeight: 600,
         fontSize: 11,
         fontFamily: 'monospace',
       },
       labelBgStyle: {
-        fill: '#0f172a',
-        stroke: isTraversed ? '#f59e0b' : '#1e293b',
+        fill: '#0c0d12',
+        stroke: isTraversed ? '#f59e0b' : '#232731',
         strokeWidth: 1,
         rx: 4,
         ry: 4,
@@ -77,7 +117,5 @@ export function convertGraphToFlow(
     });
   });
 
-  const layoutedNodes = computeDagreLayout(rawNodes, rawEdges);
-
-  return { nodes: layoutedNodes, edges: rawEdges };
+  return { nodes: layoutedNodes, edges };
 }

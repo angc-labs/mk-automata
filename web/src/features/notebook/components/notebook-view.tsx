@@ -1,39 +1,95 @@
 import * as React from 'react';
-import { useNotebookStore } from '../hooks/use-notebook-store';
+import type { useNotebookStore } from '../hooks/use-notebook-store';
 import { EmptyNotebook } from './empty-notebook';
 import { NotebookCell } from './notebook-cell';
 import { BatchDialog } from './batch-dialog';
-import { NotebookSelector } from './notebook-selector';
-import { FileText, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, FileText, Plus, Trash2, Edit2, Check } from 'lucide-react';
 
-// vista principal del entorno interactivo de notebooks
-export function NotebookView() {
+interface NotebookViewProps {
+  store: ReturnType<typeof useNotebookStore>;
+  onBackToHome: () => void;
+}
+
+// vista interactiva de simulacion y edicion de automatas en celdas
+export function NotebookView({ store, onBackToHome }: NotebookViewProps) {
   const {
-    notebooks,
     currentNotebook,
-    activeNotebookId,
-    setActiveNotebookId,
     addCell,
     updateCell,
     removeCell,
     duplicateCell,
     clearNotebook,
-    createNewNotebook,
     renameNotebook,
-    deleteNotebook,
-  } = useNotebookStore();
+  } = store;
 
   const [batchOpen, setBatchOpen] = React.useState(false);
+  const [editingTitle, setEditingTitle] = React.useState(false);
+  const [titleValue, setTitleValue] = React.useState(currentNotebook.title);
+
+  React.useEffect(() => {
+    setTitleValue(currentNotebook.title);
+  }, [currentNotebook.title]);
 
   const handleBatchImport = (regexes: string[]) => {
     regexes.forEach((r) => addCell(r, ''));
   };
 
+  const handleSaveTitle = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (titleValue.trim()) {
+      renameNotebook(currentNotebook.id, titleValue.trim());
+    }
+    setEditingTitle(false);
+  };
+
   return (
     <div className="min-h-screen bg-[#050507] text-slate-100 font-mono px-4 py-5 max-w-6xl mx-auto space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#181a22]">
-        <div className="text-amber-500 font-bold text-sm tracking-tight select-none">
-          mk-automata
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onBackToHome}
+            title="Volver a mis cuadernos"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#232731] bg-[#0c0d12] hover:bg-[#161822] px-2.5 py-1.5 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Cuadernos</span>
+          </button>
+
+          <div
+            onClick={onBackToHome}
+            className="text-amber-500 font-bold text-sm tracking-tight cursor-pointer hover:opacity-80 transition-opacity select-none"
+          >
+            mk-automata
+          </div>
+
+          <span className="text-slate-600 select-none">/</span>
+
+          {editingTitle ? (
+            <form onSubmit={handleSaveTitle} className="flex items-center gap-1">
+              <input
+                type="text"
+                value={titleValue}
+                onChange={(e) => setTitleValue(e.target.value)}
+                autoFocus
+                className="bg-[#050507] border border-amber-500/80 rounded px-2 py-0.5 text-xs text-slate-100 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="p-1 text-emerald-400 hover:text-emerald-300 cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          ) : (
+            <div
+              onClick={() => setEditingTitle(true)}
+              className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-amber-400 transition-colors cursor-pointer"
+              title="Clic para renombrar cuaderno"
+            >
+              <span className="font-semibold">{currentNotebook.title}</span>
+              <Edit2 className="w-3 h-3 text-slate-500" />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -43,14 +99,6 @@ export function NotebookView() {
           >
             <FileText className="w-3.5 h-3.5 text-slate-400" />
             <span>Procesar Lote</span>
-          </button>
-
-          <button
-            onClick={() => createNewNotebook()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#232731] bg-[#0f1117] hover:bg-[#161822] px-3 py-1.5 text-xs text-slate-200 transition-colors cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5 text-slate-400" />
-            <span>Nuevo Cuaderno</span>
           </button>
 
           <button
@@ -70,15 +118,6 @@ export function NotebookView() {
           </button>
         </div>
       </header>
-
-      <NotebookSelector
-        notebooks={notebooks}
-        activeNotebookId={activeNotebookId}
-        onSelectNotebook={setActiveNotebookId}
-        onCreateNotebook={() => createNewNotebook()}
-        onDeleteNotebook={deleteNotebook}
-        onRenameNotebook={renameNotebook}
-      />
 
       <main className="space-y-6 pt-1">
         {currentNotebook.cells.length === 0 ? (

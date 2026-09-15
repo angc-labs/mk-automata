@@ -6,10 +6,17 @@ const STORAGE_KEY = 'mk_automata_notebooks_v1';
 // crea un cuaderno de trabajo inicial con identificador unico
 function createDefaultNotebook(title = 'Cuaderno Principal'): Notebook {
   return {
-    id: `nb_${Date.now()}`,
+    id: `nb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     title,
     updatedAt: Date.now(),
-    cells: [],
+    cells: [
+      {
+        id: `cell_${Date.now()}`,
+        regex: '(a|b)*abb',
+        inputString: 'ababb',
+        selectedTab: 'minDfa',
+      },
+    ],
   };
 }
 
@@ -109,6 +116,24 @@ export function useNotebookStore() {
     const nb = createDefaultNotebook(title ?? `Cuaderno ${notebooks.length + 1}`);
     setNotebooks((prev) => [...prev, nb]);
     setActiveNotebookId(nb.id);
+    return nb.id;
+  };
+
+  const duplicateNotebook = (id: string) => {
+    const original = notebooks.find((n) => n.id === id);
+    if (!original) return '';
+    const copy: Notebook = {
+      ...original,
+      id: `nb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title: `${original.title} (copia)`,
+      updatedAt: Date.now(),
+      cells: original.cells.map((c) => ({
+        ...c,
+        id: `cell_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      })),
+    };
+    setNotebooks((prev) => [...prev, copy]);
+    return copy.id;
   };
 
   const renameNotebook = (id: string, newTitle: string) => {
@@ -137,6 +162,7 @@ export function useNotebookStore() {
     duplicateCell,
     clearNotebook,
     createNewNotebook,
+    duplicateNotebook,
     renameNotebook,
     deleteNotebook,
   };
