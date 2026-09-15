@@ -8,15 +8,167 @@ El flujo computacional se estructura en análisis léxico y sintáctico de la ex
 
 ### Definición de DTOs
 
-Los autómatas se modelan formalmente siguiendo la definición matemática estándar $M = (Q, \Sigma, \delta, q_0, F)$:
+Los objetos de transferencia de datos (DTOs) son serializables a formato JSON y modelan los componentes formales del autómata $M = (Q, \Sigma, \delta, q_0, F)$ y sus simulaciones:
 
-- `NfaDto`: codifica un Autómata Finito No Determinista. Contiene un array de estados `states`, el alfabeto formal `alphabet`, la lista de transiciones `transitions` (incluyendo transiciones vacías con `epsilonSymbol`), el estado inicial `initialState` y el conjunto de estados de aceptación `acceptStates`.
+#### 1. `NfaDto` (Autómata Finito No Determinista)
 
-- `DfaDto`: codifica un Autómata Finito Determinista. Dispone de una tabla `transitionTable` donde cada par (estado, símbolo) mapea a un único estado destino, junto con metadatos de origen como `originSubsets` (subconjuntos del AFN original) o `directPositions`.
+Codifica el autómata generado por el algoritmo de Thompson. Incluye transiciones con el símbolo vacío $\varepsilon$.
 
-- `SimulationResultDto`: resultado de evaluar un string $w$. Almacena el resultado booleano `accepted`, los estados finales alcanzados y el desglose de `executionSteps` con la explicación de cada transición efectuada.
+```json
+{
+  "type": "NFA",
+  "states": ["q0", "q1", "q2", "q3"],
+  "alphabet": ["a", "b"],
+  "transitions": [
+    { "from": "q0", "symbol": "a", "to": "q1" },
+    { "from": "q1", "symbol": "ε", "to": "q2" },
+    { "from": "q2", "symbol": "b", "to": "q3" }
+  ],
+  "initialState": "q0",
+  "acceptStates": ["q3"],
+  "epsilonSymbol": "ε"
+}
+```
 
-- `AutomataComparisonDto`: orquesta la evaluación paralela de un string sobre todas las representaciones generadas (AFN Thompson, AFD Subconjuntos, AFD Minimizado y AFD Directo).
+#### 2. `DfaDto` (Autómata Finito Determinista)
+
+Codifica los autómatas deterministas (Subconjuntos, Minimizado de Hopcroft y Directo). Provee una tabla de transiciones determinista y metadatos de subconjuntos de origen.
+
+```json
+{
+  "type": "DFA",
+  "states": ["S0", "S1", "S2"],
+  "alphabet": ["a", "b"],
+  "transitionTable": {
+    "S0": { "a": "S1", "b": "S0" },
+    "S1": { "a": "S1", "b": "S2" },
+    "S2": { "a": "S1", "b": "S0" }
+  },
+  "transitions": [
+    { "from": "S0", "symbol": "a", "to": "S1" },
+    { "from": "S0", "symbol": "b", "to": "S0" },
+    { "from": "S1", "symbol": "a", "to": "S1" },
+    { "from": "S1", "symbol": "b", "to": "S2" },
+    { "from": "S2", "symbol": "a", "to": "S1" },
+    { "from": "S2", "symbol": "b", "to": "S0" }
+  ],
+  "initialState": "S0",
+  "acceptStates": ["S2"],
+  "originSubsets": {
+    "S0": ["q0", "q1"],
+    "S1": ["q1", "q2"],
+    "S2": ["q3"]
+  },
+  "isMinimized": true
+}
+```
+
+#### 3. `SimulationResultDto` (Resultado de simulación paso a paso)
+
+Registra el veredicto de aceptación de una cadena $w$ y el historial detallado de estados visitados y símbolos consumidos.
+
+```json
+{
+  "automatonType": "DFA",
+  "inputString": "ab",
+  "accepted": true,
+  "finalStates": ["S2"],
+  "executionTimeMs": 0.15,
+  "executionSteps": [
+    {
+      "stepIndex": 0,
+      "previousStates": null,
+      "currentStates": ["S0"],
+      "consumedSymbol": null,
+      "remainingInput": "ab",
+      "nextStates": ["S0"],
+      "explanation": "Estado inicial S0"
+    },
+    {
+      "stepIndex": 1,
+      "previousStates": ["S0"],
+      "currentStates": ["S1"],
+      "consumedSymbol": "a",
+      "remainingInput": "b",
+      "nextStates": ["S1"],
+      "explanation": "Transición de S0 a S1 con símbolo 'a'"
+    },
+    {
+      "stepIndex": 2,
+      "previousStates": ["S1"],
+      "currentStates": ["S2"],
+      "consumedSymbol": "b",
+      "remainingInput": "",
+      "nextStates": ["S2"],
+      "explanation": "Transición de S1 a S2 con símbolo 'b' (Cadena aceptada)"
+    }
+  ]
+}
+```
+
+#### 4. `AutomataComparisonDto` (Validación comparativa entre autómatas)
+
+Compara de forma simultánea la evaluación de una cadena sobre las cuatro representaciones generadas.
+
+```json
+{
+  "regex": "(a|b)*abb",
+  "postfixRegex": "ab|*a.b.b.",
+  "inputString": "ababb",
+  "allAcceptedMatch": true,
+  "nfaSimulation": {
+    "automatonType": "NFA",
+    "inputString": "ababb",
+    "accepted": true,
+    "finalStates": ["q10"],
+    "executionTimeMs": 0.35,
+    "executionSteps": []
+  },
+  "dfaSubsetSimulation": {
+    "automatonType": "DFA",
+    "inputString": "ababb",
+    "accepted": true,
+    "finalStates": ["S3"],
+    "executionTimeMs": 0.12,
+    "executionSteps": []
+  },
+  "dfaMinimizedSimulation": {
+    "automatonType": "MIN_DFA",
+    "inputString": "ababb",
+    "accepted": true,
+    "finalStates": ["M3"],
+    "executionTimeMs": 0.08,
+    "executionSteps": []
+  },
+  "dfaDirectSimulation": {
+    "automatonType": "DIRECT_DFA",
+    "inputString": "ababb",
+    "accepted": true,
+    "finalStates": ["D3"],
+    "executionTimeMs": 0.11,
+    "executionSteps": []
+  }
+}
+```
+
+#### 5. `GraphJsonDto` (Estructura de grafo visual)
+
+Formato JSON para renderizar nodos y aristas en librerías visuales como React Flow o Cytoscape.
+
+```json
+{
+  "nodes": [
+    { "id": "S0", "label": "S0", "isInitial": true, "isAccepting": false },
+    { "id": "S1", "label": "S1", "isInitial": false, "isAccepting": false },
+    { "id": "S2", "label": "S2", "isInitial": false, "isAccepting": true }
+  ],
+  "edges": [
+    { "source": "S0", "target": "S1", "label": "a" },
+    { "source": "S0", "target": "S0", "label": "b" },
+    { "source": "S1", "target": "S2", "label": "b" }
+  ]
+}
+```
 
 ## Especificación de algoritmos
 
@@ -52,5 +204,5 @@ const bundle = AutomataEngine.compile('(a|b)*abb');
 const resultado = bundle.simulate('ababb');
 console.log(resultado.allAcceptedMatch); // true
 
-console.log(bundle.jsonGraph.minDfa); // Grafo JSON para Cytoscape / D3
+console.log(bundle.jsonGraph.minDfa); // Grafo JSON para visualizadores
 ```

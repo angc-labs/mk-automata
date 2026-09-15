@@ -17,3 +17,13 @@ Integra simuladores paso a paso, validación comparativa de consistencia entre a
 ```bash
 pnpm --prefix common test
 ```
+
+## Interfaz web (`web`)
+
+El paquete [`web`](./web) contiene la aplicación web para interactuar con los autómatas mediante cuadernos de trabajo tipo Jupyter.
+
+### Desarrollo
+
+```bash
+pnpm --prefix web dev
+```
