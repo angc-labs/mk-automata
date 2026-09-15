@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - dev
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-verify:
+    name: Pruebas y Verificaciones
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.8.0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Compilar librería de autómatas (common)
+        run: pnpm --prefix common build
+
+      - name: Ejecutar pruebas unitarias y de integración (vitest)
+        run: pnpm --prefix common test
+
+      - name: Compilar y verificar tipos de la aplicación web (web)
+        run: pnpm --prefix web build
+
+  docker-verify:
+    name: Verificación de Build Docker
+    runs-on: ubuntu-latest
+    needs: test-and-verify
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Probar compilación del contenedor Docker (Dry Run)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          push: false
+          tags: mk-automata:ci-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
