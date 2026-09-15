@@ -1,14 +1,11 @@
 import type { AutomatonType, StateId, SymbolChar } from './types.js';
 
-
-// transicion entre estados
 export interface TransitionDto {
   readonly from: StateId;
   readonly symbol: SymbolChar;
   readonly to: StateId;
 }
 
-// datos de un estado en el automata
 export interface StateMetadataDto {
   readonly id: StateId;
   readonly label?: string;
@@ -16,40 +13,32 @@ export interface StateMetadataDto {
   readonly isAccepting: boolean;
 }
 
-// AFN
-// M = (Q, Σ, δ, q0, F)
 export interface NfaDto {
   readonly type: 'NFA';
-  readonly states: StateId[]; // Q: conjunto finito de estados
-  readonly alphabet: SymbolChar[]; // Σ: alfabeto formal (sin ε)
-  readonly transitions: TransitionDto[]; // δ: función de transición formal
-  readonly initialState: StateId; // q0: estado inicial
-  readonly acceptStates: StateId[]; // F: conjunto de estados de aceptación
-  readonly epsilonSymbol: string; // simbolo de epsilo
+  readonly states: StateId[];
+  readonly alphabet: SymbolChar[];
+  readonly transitions: TransitionDto[];
+  readonly initialState: StateId;
+  readonly acceptStates: StateId[];
+  readonly epsilonSymbol: string;
 }
 
-// estado_origen -> { símbolo -> estado_destino } 
 export type DfaTransitionTable = Record<StateId, Record<SymbolChar, StateId>>;
-// asocia un estado del AFD con el subconjunto de estados
-export type SubsetStateMap = Record<StateId, StateId[]>; 
+export type SubsetStateMap = Record<StateId, StateId[]>;
 
-// DTO formal que codifica un Autómata Finito Determinista (AFD).
-// M = (Q, Σ, δ, q0, F)
 export interface DfaDto {
   readonly type: 'DFA';
-  readonly states: StateId[]; // Q: conjunto finito de estados
-  readonly alphabet: SymbolChar[]; // Σ: alfabeto formal
-  readonly transitionTable: DfaTransitionTable; // δ: tabla de transición determinista
+  readonly states: StateId[];
+  readonly alphabet: SymbolChar[];
+  readonly transitionTable: DfaTransitionTable;
   readonly transitions: TransitionDto[];
-  readonly initialState: StateId; // q0: estado inicial
-  readonly acceptStates: StateId[]; // F: conjunto de estados de aceptacion
+  readonly initialState: StateId;
+  readonly acceptStates: StateId[];
   readonly originSubsets?: SubsetStateMap;
   readonly directPositions?: Record<StateId, number[]>;
-  readonly isMinimized?: boolean; // si fue minimizado
+  readonly isMinimized?: boolean;
 }
 
-
-// Ppaso individual en la traza de simulacion.
 export interface SimulationStepDto {
   readonly stepIndex: number;
   readonly currentStates: StateId[];
@@ -59,7 +48,6 @@ export interface SimulationStepDto {
   readonly explanation?: string;
 }
 
-// resultado completo de la simulación de una cadena sobre un automata
 export interface SimulationResultDto {
   readonly automatonType: AutomatonType;
   readonly inputString: string;
@@ -69,7 +57,6 @@ export interface SimulationResultDto {
   readonly executionTimeMs: number;
 }
 
-// nodo del arbol sintáctico para construccion directa de AFD
 export interface SyntaxTreeNodeDto {
   readonly id: number;
   readonly value: string;
@@ -81,14 +68,12 @@ export interface SyntaxTreeNodeDto {
   readonly rightChildId?: number;
 }
 
-// tabla followpos
 export interface DirectDfaAnalysisDto {
   readonly syntaxTree: SyntaxTreeNodeDto[];
   readonly followposTable: Record<number, { symbol: string; followpos: number[] }>;
   readonly endMarkerPosition: number;
 }
 
-// nodo del grafo
 export interface GraphNodeDto {
   readonly id: StateId;
   readonly label: string;
@@ -96,20 +81,17 @@ export interface GraphNodeDto {
   readonly isAccepting: boolean;
 }
 
-// arista del grafo
 export interface GraphEdgeDto {
   readonly source: StateId;
   readonly target: StateId;
   readonly label: string;
 }
 
-// grafo completo JSON
 export interface GraphJsonDto {
   readonly nodes: GraphNodeDto[];
   readonly edges: GraphEdgeDto[];
 }
 
-// comparacion de una cadena evaluada en todos los autómatas de una regex
 export interface AutomataComparisonDto {
   readonly regex: string;
   readonly postfixRegex: string;
@@ -121,7 +103,6 @@ export interface AutomataComparisonDto {
   readonly allAcceptedMatch: boolean;
 }
 
-// resultdo procesamiento por lotes para una sola línea de archivo.
 export interface BatchLineResultDto {
   readonly lineNumber: number;
   readonly rawLine: string;

@@ -1,177 +1,15 @@
-/**
- * Árbol Sintáctico y cálculo de nullable, firstpos, lastpos y followpos.
- * Basado en las especificaciones teóricas de la cátedra (theory.pdf).
- */
-
 import { END_MARKER } from '../core/constants.js';
 import type { DirectDfaAnalysisDto, SyntaxTreeNodeDto } from '../core/dtos.js';
-import type { ParserOptions, Token } from '../core/types.js';
+import type { ParserOptions } from '../core/types.js';
 import { infixToPostfixTokens } from './shunting-yard.js';
+import { computeFollowpos } from './syntax-tree-followpos.js';
+import {
+  type InternalTreeNode,
+  assignLeafPositions,
+  computeNodeProperties,
+} from './syntax-tree-node.js';
 
-/** Representación interna de un nodo del árbol durante la construcción */
-interface InternalTreeNode {
-  id: number;
-  value: string;
-  tokenType: Token['type'];
-  position?: number;
-  nullable: boolean;
-  firstpos: Set<number>;
-  lastpos: Set<number>;
-  leftChild?: InternalTreeNode;
-  rightChild?: InternalTreeNode;
-}
-
-/**
- * Numera las hojas del árbol sintáctico de izquierda a derecha (depth-first in-order).
- * Asigna posiciones 1..n a los símbolos del alfabeto y al marcador de fin (#).
- * Las hojas épsilon no reciben posición numérica.
- */
-function assignLeafPositions(
-  node: InternalTreeNode,
-  counter: { current: number },
-  positionToSymbol: Map<number, string>
-): void {
-  if (node.leftChild) {
-    assignLeafPositions(node.leftChild, counter, positionToSymbol);
-  }
-
-  if (!node.leftChild && !node.rightChild) {
-    // Es una hoja
-    if (node.tokenType === 'LITERAL' || node.tokenType === 'END_MARKER') {
-      const pos = counter.current++;
-      node.position = pos;
-      node.firstpos = new Set([pos]);
-      node.lastpos = new Set([pos]);
-      node.nullable = false;
-      positionToSymbol.set(pos, node.value);
-    } else if (node.tokenType === 'EPSILON') {
-      node.nullable = true;
-      node.firstpos = new Set();
-      node.lastpos = new Set();
-    }
-  }
-
-  if (node.rightChild) {
-    assignLeafPositions(node.rightChild, counter, positionToSymbol);
-  }
-}
-
-/**
- * Calcula nullable, firstpos y lastpos para cada nodo del árbol sintáctico
- * en recorrido bottom-up (post-orden).
- */
-function computeNodeProperties(node: InternalTreeNode): void {
-  if (node.leftChild) {
-    computeNodeProperties(node.leftChild);
-  }
-  if (node.rightChild) {
-    computeNodeProperties(node.rightChild);
-  }
-
-  // Si es hoja, ya fue calculado en assignLeafPositions
-  if (!node.leftChild && !node.rightChild) {
-    return;
-  }
-
-  switch (node.tokenType) {
-    case 'UNION': {
-      // or: c1 | c2
-      const c1 = node.leftChild!;
-      const c2 = node.rightChild!;
-      node.nullable = c1.nullable || c2.nullable;
-      node.firstpos = new Set([...c1.firstpos, ...c2.firstpos]);
-      node.lastpos = new Set([...c1.lastpos, ...c2.lastpos]);
-      break;
-    }
-
-    case 'CONCAT': {
-      // concat: c1 . c2
-      const c1 = node.leftChild!;
-      const c2 = node.rightChild!;
-      node.nullable = c1.nullable && c2.nullable;
-      node.firstpos = c1.nullable
-        ? new Set([...c1.firstpos, ...c2.firstpos])
-        : new Set(c1.firstpos);
-      node.lastpos = c2.nullable
-        ? new Set([...c1.lastpos, ...c2.lastpos])
-        : new Set(c2.lastpos);
-      break;
-    }
-
-    case 'STAR': {
-      // kleene star: c1*
-      const c1 = node.leftChild!;
-      node.nullable = true;
-      node.firstpos = new Set(c1.firstpos);
-      node.lastpos = new Set(c1.lastpos);
-      break;
-    }
-
-    case 'PLUS': {
-      // positive closure: c1+
-      const c1 = node.leftChild!;
-      node.nullable = c1.nullable;
-      node.firstpos = new Set(c1.firstpos);
-      node.lastpos = new Set(c1.lastpos);
-      break;
-    }
-
-    case 'OPTIONAL': {
-      // optional: c1?
-      const c1 = node.leftChild!;
-      node.nullable = true;
-      node.firstpos = new Set(c1.firstpos);
-      node.lastpos = new Set(c1.lastpos);
-      break;
-    }
-  }
-}
-
-/**
- * Calcula la tabla de followpos recorriendo el árbol.
- */
-function computeFollowpos(
-  node: InternalTreeNode,
-  followposTable: Map<number, Set<number>>
-): void {
-  if (node.leftChild) {
-    computeFollowpos(node.leftChild, followposTable);
-  }
-  if (node.rightChild) {
-    computeFollowpos(node.rightChild, followposTable);
-  }
-
-  // Regla 1: Concatenación (c1 . c2)
-  // Para cada i in lastpos(c1), followpos(i) incluye firstpos(c2)
-  if (node.tokenType === 'CONCAT') {
-    const c1 = node.leftChild!;
-    const c2 = node.rightChild!;
-    for (const i of c1.lastpos) {
-      const currentFollow = followposTable.get(i) ?? new Set();
-      for (const fp of c2.firstpos) {
-        currentFollow.add(fp);
-      }
-      followposTable.set(i, currentFollow);
-    }
-  }
-
-  // Regla 2: Cerradura Kleene (c1*) o Positiva (c1+)
-  // Para cada i in lastpos(c1), followpos(i) incluye firstpos(c1)
-  if (node.tokenType === 'STAR' || node.tokenType === 'PLUS') {
-    const c1 = node.leftChild!;
-    for (const i of c1.lastpos) {
-      const currentFollow = followposTable.get(i) ?? new Set();
-      for (const fp of c1.firstpos) {
-        currentFollow.add(fp);
-      }
-      followposTable.set(i, currentFollow);
-    }
-  }
-}
-
-/**
- * Aplana el árbol a una lista de SyntaxTreeNodeDto.
- */
+// aplana el arbol a una lista de nodos dto
 function flattenTree(node: InternalTreeNode, list: SyntaxTreeNodeDto[]): void {
   if (node.leftChild) {
     flattenTree(node.leftChild, list);
@@ -192,15 +30,11 @@ function flattenTree(node: InternalTreeNode, list: SyntaxTreeNodeDto[]): void {
   });
 }
 
-/**
- * Construye el árbol sintáctico para la expresión regular aumentada (r)#
- * y calcula nullable, firstpos, lastpos y la tabla followpos.
- */
+// construye el arbol sintactico y calcula las propiedades para dfa directo
 export function buildSyntaxTree(
   regex: string,
   options: ParserOptions = {}
 ): DirectDfaAnalysisDto {
-  // Aumentar la expresión: ((regex))#
   const augmentedRegex = `(${regex})${END_MARKER}`;
   const postfixTokens = infixToPostfixTokens(augmentedRegex, options);
 
@@ -272,20 +106,15 @@ export function buildSyntaxTree(
   const positionToSymbol = new Map<number, string>();
   const counter = { current: 1 };
 
-  // 1. Asignar posiciones 1..n a las hojas
   assignLeafPositions(root, counter, positionToSymbol);
-
-  // 2. Calcular nullable, firstpos y lastpos bottom-up
   computeNodeProperties(root);
 
-  // 3. Inicializar y calcular followpos
   const followposMap = new Map<number, Set<number>>();
   for (const pos of positionToSymbol.keys()) {
     followposMap.set(pos, new Set());
   }
   computeFollowpos(root, followposMap);
 
-  // 4. Formatear salida DTO
   const dtoList: SyntaxTreeNodeDto[] = [];
   flattenTree(root, dtoList);
 

@@ -32,9 +32,9 @@ describe('Tokenizer', () => {
     const tokens = tokenize('a\\*b\\|c');
     expect(tokens.map((t) => t.type)).toEqual([
       'LITERAL',
-      'LITERAL', // \* tratado como literal '*'
       'LITERAL',
-      'LITERAL', // \| tratado como literal '|'
+      'LITERAL',
+      'LITERAL',
       'LITERAL',
     ]);
     expect(tokens[1].value).toBe('*');

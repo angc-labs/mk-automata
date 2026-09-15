@@ -2,7 +2,6 @@ import { CONCAT_OPERATOR } from '../core/constants.js';
 import type { ParserOptions, Token, TokenType } from '../core/types.js';
 import { tokenize } from './tokenizer.js';
 
-// tipos de token de precediencia de una concatenacion
 const CONCAT_PRECEDING_TYPES: ReadonlySet<TokenType> = new Set([
   'LITERAL',
   'EPSILON',
@@ -13,7 +12,6 @@ const CONCAT_PRECEDING_TYPES: ReadonlySet<TokenType> = new Set([
   'OPTIONAL',
 ]);
 
-// tipos de token que pueden suceder a una concatenacion
 const CONCAT_FOLLOWING_TYPES: ReadonlySet<TokenType> = new Set([
   'LITERAL',
   'EPSILON',
@@ -21,7 +19,7 @@ const CONCAT_FOLLOWING_TYPES: ReadonlySet<TokenType> = new Set([
   'LPAREN',
 ]);
 
-// inserta tokens de concatenación en una lista de tokens.
+// inserta tokens de concatenacion en una lista de tokens
 export function insertExplicitConcatTokens(tokens: Token[], options: ParserOptions = {}): Token[] {
   const concatOp = options.concatOperator ?? CONCAT_OPERATOR;
   const result: Token[] = [];
@@ -45,10 +43,7 @@ export function insertExplicitConcatTokens(tokens: Token[], options: ParserOptio
   return result;
 }
 
-/**
- * Convierte una expresión regular infija con concatenaciones implícitas en una cadena
- * con operadores de concatenación explícitos (por defecto '.').
- */
+// inserta operadores de concatenacion explicitos en una expresion regular
 export function insertExplicitConcat(regex: string, options: ParserOptions = {}): string {
   const tokens = tokenize(regex, options);
   const withConcat = insertExplicitConcatTokens(tokens, options);

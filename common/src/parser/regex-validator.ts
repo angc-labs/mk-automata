@@ -6,7 +6,7 @@ export interface ValidationResult {
   error?: string;
 }
 
-// valida la sintaxis de una regex
+// valida la sintaxis de una expresion regular
 export function validateRegex(regex: string, options: ParserOptions = {}): ValidationResult {
   let tokens: Token[];
   try {
@@ -29,7 +29,6 @@ export function validateRegex(regex: string, options: ParserOptions = {}): Valid
     const prev = i > 0 ? tokens[i - 1] : null;
     const next = i + 1 < tokens.length ? tokens[i + 1] : null;
 
-    // Verificación de paréntesis
     if (current.type === 'LPAREN') {
       parenBalance++;
       if (next && next.type === 'RPAREN') {
@@ -48,7 +47,6 @@ export function validateRegex(regex: string, options: ParserOptions = {}): Valid
       }
     }
 
-    // operadores unarios postfix (*, +, ?)
     if (current.type === 'STAR' || current.type === 'PLUS' || current.type === 'OPTIONAL') {
       if (!prev) {
         return {
@@ -64,7 +62,6 @@ export function validateRegex(regex: string, options: ParserOptions = {}): Valid
       }
     }
 
-    // operador de unión (|) y concatenación (.)
     if (current.type === 'UNION' || current.type === 'CONCAT') {
       if (!prev || prev.type === 'LPAREN' || prev.type === 'UNION' || prev.type === 'CONCAT') {
         return {
@@ -91,7 +88,7 @@ export function validateRegex(regex: string, options: ParserOptions = {}): Valid
   return { isValid: true };
 }
 
-// validar regex
+// lanza un error si la expresion regular no es sintacticamente valida
 export function assertValidRegex(regex: string, options: ParserOptions = {}): void {
   const result = validateRegex(regex, options);
   if (!result.isValid) {

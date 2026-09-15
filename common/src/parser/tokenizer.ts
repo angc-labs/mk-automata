@@ -10,8 +10,9 @@ import {
   RPAREN,
   UNION_OPERATOR,
 } from '../core/constants.js';
-import type { ParserOptions, Token, TokenType } from '../core/types.js';
+import type { ParserOptions, Token } from '../core/types.js';
 
+// convierte una expresion regular en un arreglo de tokens
 export function tokenize(regex: string, options: ParserOptions = {}): Token[] {
   const epsilonSymbol = options.epsilonSymbol ?? DEFAULT_EPSILON;
   const allowAliases = options.allowEpsilonAliases ?? true;
@@ -24,7 +25,6 @@ export function tokenize(regex: string, options: ParserOptions = {}): Token[] {
   while (i < length) {
     const char = regex[i];
 
-    // Ignorar espacios en blanco no escapados
     if (
       char === ' ' || 
       char === '\t' || 
@@ -35,7 +35,6 @@ export function tokenize(regex: string, options: ParserOptions = {}): Token[] {
       continue;
     }
 
-    // Caracter de escape \
     if (char === '\\') {
       if (i + 1 >= length) {
         throw new Error(`Secuencia de escape incompleta al final de la expresión en posición ${i}`);
@@ -50,7 +49,6 @@ export function tokenize(regex: string, options: ParserOptions = {}): Token[] {
       continue;
     }
 
-    // Verificar si es épsilon
     if (char === epsilonSymbol || (allowAliases && EPSILON_ALIASES.includes(char))) {
       tokens.push({
         type: 'EPSILON',

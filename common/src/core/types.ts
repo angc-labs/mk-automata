@@ -21,6 +21,6 @@ export interface Token {
 
 export interface ParserOptions {
   epsilonSymbol?: string;
-  allowEpsilonAliases?: boolean; // aceptar 'E' como sinónimo de ε? 
-  concatOperator?: string; // operador a usar para la concatenación (default: '.')
+  allowEpsilonAliases?: boolean;
+  concatOperator?: string;
 }

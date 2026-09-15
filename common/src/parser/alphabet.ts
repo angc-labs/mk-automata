@@ -1,8 +1,9 @@
 import type { ParserOptions, SymbolChar } from '../core/types.js';
 import { tokenize } from './tokenizer.js';
 
+// extrae los simbolos unicos del alfabeto de una expresion regular
 export function extractAlphabet(
-  regex: string, 
+  regex: string,
   options: ParserOptions = {}
 ): SymbolChar[] {
   const tokens = tokenize(regex, options);

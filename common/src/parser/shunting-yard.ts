@@ -1,17 +1,9 @@
-/**
- * Algoritmo Shunting-Yard (Dijkstra) adaptado para expresiones regulares.
- * Convierte una expresión en notación infija (con concatenación implícita o explícita)
- * a notación postfix (polaca inversa).
- */
-
 import type { ParserOptions, Token } from '../core/types.js';
 import { insertExplicitConcatTokens } from './explicit-concat.js';
 import { assertValidRegex } from './regex-validator.js';
 import { tokenize } from './tokenizer.js';
 
-/**
- * Obtiene la precedencia numérica de un operador.
- */
+// obtiene la precedencia numerica de un operador
 function getPrecedence(token: Token): number {
   switch (token.type) {
     case 'STAR':
@@ -27,18 +19,12 @@ function getPrecedence(token: Token): number {
   }
 }
 
-/**
- * Determina si el operador es de asociatividad izquierda.
- */
+// determina si el operador es de asociatividad izquierda
 function isLeftAssociative(token: Token): boolean {
-  // Los operadores binarios (. y |) son asociativos por la izquierda.
-  // Los unarios (*, +, ?) son asociativos por la derecha (o postfix).
   return token.type === 'CONCAT' || token.type === 'UNION';
 }
 
-/**
- * Convierte una expresión regular infija en un arreglo de tokens en notación postfix.
- */
+// convierte una expresion regular infija en tokens postfijos
 export function infixToPostfixTokens(regex: string, options: ParserOptions = {}): Token[] {
   assertValidRegex(regex, options);
 
@@ -116,10 +102,7 @@ export function infixToPostfixTokens(regex: string, options: ParserOptions = {})
   return output;
 }
 
-/**
- * Convierte una expresión regular infija a una cadena en notación postfix.
- * Ejemplo: "(a|b)*abb" -> "ab|*a.b.b."
- */
+// convierte una expresion regular infija a una cadena en notacion postfija
 export function infixToPostfix(regex: string, options: ParserOptions = {}): string {
   const postfixTokens = infixToPostfixTokens(regex, options);
   return postfixTokens.map((t) => t.value).join('');
