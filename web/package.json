@@ -10,13 +10,15 @@
   },
   "dependencies": {
     "@dagrejs/dagre": "^1.1.4",
+    "@tanstack/react-router": "^1.170.36",
     "@xyflow/react": "^12.4.4",
     "clsx": "^2.1.1",
     "lucide-react": "^0.475.0",
     "mk-automata-lib": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwind-merge": "^3.0.1"
+    "tailwind-merge": "^3.0.1",
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
     "@types/dagre": "^0.7.52",

@@ -1,17 +1,19 @@
 import * as React from 'react';
-import type { useNotebookStore } from '../hooks/use-notebook-store';
+import { useNotebookStore, type NotebookStoreState } from '../hooks/use-notebook-store';
 import { EmptyNotebook } from './empty-notebook';
 import { NotebookCell } from './notebook-cell';
 import { BatchDialog } from './batch-dialog';
 import { ArrowLeft, FileText, Plus, Trash2, Edit2, Check } from 'lucide-react';
 
 interface NotebookViewProps {
-  store: ReturnType<typeof useNotebookStore>;
+  store?: NotebookStoreState;
   onBackToHome: () => void;
 }
 
 // vista interactiva de simulacion y edicion de automatas en celdas
-export function NotebookView({ store, onBackToHome }: NotebookViewProps) {
+export function NotebookView({ store: propsStore, onBackToHome }: NotebookViewProps) {
+  const defaultStore = useNotebookStore();
+  const store = propsStore ?? defaultStore;
   const {
     currentNotebook,
     addCell,

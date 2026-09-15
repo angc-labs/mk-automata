@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { AutomataEngine, type AutomataBundle } from 'mk-automata-lib';
 import { AutomataViewer, SimulationPlayer } from '@/modules/automata';
-import { Check, Code, Copy, Edit2, Trash2, X } from 'lucide-react';
+import { Check, Copy, Edit2, Trash2 } from 'lucide-react';
 import type { AutomatonViewType, NotebookCellData } from '../types';
 
 interface NotebookCellProps {
@@ -23,7 +23,6 @@ export function NotebookCell({
   const [stepIndex, setStepIndex] = React.useState(0);
   const [isEditingTitle, setIsEditingTitle] = React.useState(false);
   const [titleValue, setTitleValue] = React.useState(cell.title ?? `Celda ${index + 1}`);
-  const [showCodeDialog, setShowCodeDialog] = React.useState(false);
 
   React.useEffect(() => {
     setTitleValue(cell.title ?? `Celda ${index + 1}`);
@@ -139,36 +138,6 @@ export function NotebookCell({
     if (comparison.dfaMinimizedSimulation.accepted) count++;
     return count;
   }, [comparison, cell.inputString]);
-
-  const activeDotCode = React.useMemo(() => {
-    if (!compilation.bundle) return '';
-    switch (cell.selectedTab) {
-      case 'nfa':
-        return compilation.bundle.dot.nfa;
-      case 'dfa':
-        return compilation.bundle.dot.dfa;
-      case 'directDfa':
-        return compilation.bundle.dot.directDfa;
-      case 'minDfa':
-      default:
-        return compilation.bundle.dot.minDfa;
-    }
-  }, [compilation.bundle, cell.selectedTab]);
-
-  const activeMermaidCode = React.useMemo(() => {
-    if (!compilation.bundle) return '';
-    switch (cell.selectedTab) {
-      case 'nfa':
-        return compilation.bundle.mermaid.nfa;
-      case 'dfa':
-        return compilation.bundle.mermaid.dfa;
-      case 'directDfa':
-        return compilation.bundle.mermaid.directDfa;
-      case 'minDfa':
-      default:
-        return compilation.bundle.mermaid.minDfa;
-    }
-  }, [compilation.bundle, cell.selectedTab]);
 
   return (
     <div className="rounded-2xl border border-[#1b1e27] bg-[#0c0d12] p-5 space-y-4 shadow-md">
@@ -334,48 +303,11 @@ export function NotebookCell({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setShowCodeDialog(!showCodeDialog)}
-              title="Ver código fuente DOT y Mermaid"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#232731] bg-[#12141c] hover:bg-[#181b24] px-3 py-1.5 text-xs font-mono text-slate-300 transition-colors cursor-pointer"
-            >
-              <Code className="w-3.5 h-3.5 text-slate-400" />
-              <span>DOT / Mermaid</span>
-            </button>
-
             <div className="inline-flex items-center rounded-lg border border-[#2d2518] bg-[#17140f] px-3 py-1.5 text-xs font-mono text-amber-400">
               <span>Postfix:&nbsp;</span>
               <span className="font-semibold">{compilation.bundle.postfix}</span>
             </div>
           </div>
-
-          {showCodeDialog && (
-            <div className="rounded-xl border border-[#232731] bg-[#08090d] p-4 space-y-3 text-xs font-mono">
-              <div className="flex items-center justify-between border-b border-[#1b1e27] pb-2">
-                <span className="text-slate-300 font-semibold">Código Graphviz DOT y Mermaid</span>
-                <button
-                  onClick={() => setShowCodeDialog(false)}
-                  className="text-slate-400 hover:text-white p-1 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <span className="text-slate-400">Graphviz (DOT):</span>
-                  <pre className="p-2.5 rounded bg-[#040406] border border-[#181a22] text-[11px] text-slate-300 overflow-x-auto max-h-48">
-                    {activeDotCode}
-                  </pre>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-slate-400">Mermaid:</span>
-                  <pre className="p-2.5 rounded bg-[#040406] border border-[#181a22] text-[11px] text-slate-300 overflow-x-auto max-h-48">
-                    {activeMermaidCode}
-                  </pre>
-                </div>
-              </div>
-            </div>
-          )}
 
           {activeGraph && (
             <AutomataViewer

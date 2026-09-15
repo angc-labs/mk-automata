@@ -1,19 +1,21 @@
 import * as React from 'react';
-import type { useNotebookStore } from '../hooks/use-notebook-store';
+import { useNotebookStore, type NotebookStoreState } from '../hooks/use-notebook-store';
 import { BookOpen, Copy, Plus, Trash2, ArrowRight, Clock, Edit2, Check } from 'lucide-react';
 
 interface NotebookGridHomeProps {
-  store: ReturnType<typeof useNotebookStore>;
+  store?: NotebookStoreState;
   onOpenNotebook: (id: string) => void;
   onCreateNotebook: () => void;
 }
 
 // renderiza la pantalla de inicio con la grilla de notebooks del usuario
 export function NotebookGridHome({
-  store,
+  store: propsStore,
   onOpenNotebook,
   onCreateNotebook,
 }: NotebookGridHomeProps) {
+  const defaultStore = useNotebookStore();
+  const store = propsStore ?? defaultStore;
   const { notebooks, deleteNotebook, duplicateNotebook, renameNotebook } = store;
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [editingTitle, setEditingTitle] = React.useState('');
