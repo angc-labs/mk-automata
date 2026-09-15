@@ -53,7 +53,7 @@ export function NotebookGridHome({
 
         <button
           onClick={onCreateNotebook}
-          className="inline-flex items-center gap-2 rounded-lg bg-white hover:bg-slate-200 text-black font-semibold px-4 py-2 text-xs transition-colors cursor-pointer shadow-sm"
+          className="inline-flex items-center gap-2 rounded-lg bg-white hover:bg-slate-200 text-black font-semibold px-4 py-2 text-xs transition-colors cursor-pointer shadow-sm whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Nuevo Notebook</span>
