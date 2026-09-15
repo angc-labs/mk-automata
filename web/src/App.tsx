@@ -2,7 +2,7 @@ import * as React from 'react';
 import { NotebookGridHome, NotebookView, useNotebookStore } from '@/features/notebook';
 import { useRouter } from '@/hooks/use-router';
 
-// componente raiz de la aplicacion que gestiona el enrutamiento a cuadernos individuales
+// componente raiz de la aplicacion que gestiona el enrutamiento a notebooks individuales
 export default function App() {
   const { pathname, navigate } = useRouter();
   const store = useNotebookStore();

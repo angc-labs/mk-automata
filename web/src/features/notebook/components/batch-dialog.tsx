@@ -126,7 +126,7 @@ export function BatchDialog({ open, onOpenChange, onImportLines }: BatchDialogPr
             disabled={!results.some((r) => r.isValidRegex)}
             className="rounded-lg bg-white hover:bg-slate-200 text-black font-semibold px-4 py-1.5 text-xs transition-colors cursor-pointer disabled:opacity-40"
           >
-            Agregar celdas al cuaderno
+            Agregar celdas al notebook
           </button>
         </div>
       </div>

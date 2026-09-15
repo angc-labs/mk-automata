@@ -8,7 +8,7 @@ interface NotebookGridHomeProps {
   onCreateNotebook: () => void;
 }
 
-// renderiza la pantalla de inicio con la grilla de cuadernos del usuario
+// renderiza la pantalla de inicio con la grilla de notebooks del usuario
 export function NotebookGridHome({
   store,
   onOpenNotebook,
@@ -54,21 +54,21 @@ export function NotebookGridHome({
           className="inline-flex items-center gap-2 rounded-lg bg-white hover:bg-slate-200 text-black font-semibold px-4 py-2 text-xs transition-colors cursor-pointer shadow-sm"
         >
           <Plus className="w-4 h-4" />
-          <span>Nuevo Cuaderno</span>
+          <span>Nuevo Notebook</span>
         </button>
       </header>
 
       <section className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-xl font-bold text-white tracking-tight">
-            Mis Cuadernos
+            Mis Notebooks
           </h1>
           <span className="text-xs text-slate-400">
-            {notebooks.length} cuaderno{notebooks.length !== 1 ? 's' : ''} registrado{notebooks.length !== 1 ? 's' : ''}
+            {notebooks.length} notebook{notebooks.length !== 1 ? 's' : ''} registrado{notebooks.length !== 1 ? 's' : ''}
           </span>
         </div>
         <p className="text-xs text-slate-400">
-          Selecciona un cuaderno para abrir la vista interactiva de autómatas o crea uno nuevo.
+          Selecciona un notebook para abrir la vista interactiva de autómatas o crea uno nuevo.
         </p>
       </section>
 
@@ -123,14 +123,14 @@ export function NotebookGridHome({
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={(e) => handleStartRename(e, nb.id, nb.title)}
-                        title="Renombrar cuaderno"
+                        title="Renombrar notebook"
                         className="p-1 rounded text-slate-400 hover:text-slate-200 transition-colors"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={(e) => handleDuplicate(e, nb.id)}
-                        title="Duplicar cuaderno"
+                        title="Duplicar notebook"
                         className="p-1 rounded text-slate-400 hover:text-slate-200 transition-colors"
                       >
                         <Copy className="w-3.5 h-3.5" />
@@ -138,7 +138,7 @@ export function NotebookGridHome({
                       {notebooks.length > 1 && (
                         <button
                           onClick={(e) => handleDelete(e, nb.id)}
-                          title="Eliminar cuaderno"
+                          title="Eliminar notebook"
                           className="p-1 rounded text-slate-400 hover:text-red-400 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -151,7 +151,7 @@ export function NotebookGridHome({
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {nb.cells.length === 0 ? (
                     <span className="text-[11px] text-slate-400 italic">
-                      Cuaderno sin celdas
+                      Notebook sin celdas
                     </span>
                   ) : (
                     nb.cells.slice(0, 3).map((cell, cIdx) => (

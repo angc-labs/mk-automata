@@ -13,7 +13,7 @@ export function EmptyNotebook({ onCreateAutomaton }: EmptyNotebookProps) {
       </div>
 
       <div className="space-y-1 max-w-md">
-        <h3 className="text-base font-semibold text-white tracking-tight">Tu cuaderno está vacío</h3>
+        <h3 className="text-base font-semibold text-white tracking-tight">Tu notebook está vacío</h3>
         <p className="text-xs text-slate-400">
           Comienza agregando una nueva celda de experimentación para procesar expresiones regulares y
           visualizar sus autómatas equivalentes.

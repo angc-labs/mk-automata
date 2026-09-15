@@ -11,7 +11,7 @@ interface NotebookSelectorProps {
   onRenameNotebook: (id: string, newTitle: string) => void;
 }
 
-// barra horizontal que muestra todos los cuadernos disponibles y permite seleccionarlos
+// barra horizontal que muestra todos los notebooks disponibles y permite seleccionarlos
 export function NotebookSelector({
   notebooks,
   activeNotebookId,
@@ -41,7 +41,7 @@ export function NotebookSelector({
     <div className="space-y-2 pt-1 pb-2">
       <div className="flex items-center justify-between text-xs font-mono text-slate-400">
         <span className="flex items-center gap-1.5">
-          <BookOpen className="w-3.5 h-3.5 text-amber-500" /> Mis Cuadernos ({notebooks.length})
+          <BookOpen className="w-3.5 h-3.5 text-amber-500" /> Mis Notebooks ({notebooks.length})
         </span>
       </div>
 
@@ -94,7 +94,7 @@ export function NotebookSelector({
                 <div className="flex items-center gap-1 ml-1 opacity-80 hover:opacity-100">
                   <button
                     onClick={(e) => startRename(nb, e)}
-                    title="Renombrar cuaderno"
+                    title="Renombrar notebook"
                     className="text-slate-400 hover:text-white p-0.5 cursor-pointer"
                   >
                     <Edit2 className="w-3 h-3" />
@@ -106,7 +106,7 @@ export function NotebookSelector({
                         e.stopPropagation();
                         onDeleteNotebook(nb.id);
                       }}
-                      title="Eliminar cuaderno"
+                      title="Eliminar notebook"
                       className="text-slate-400 hover:text-red-400 p-0.5 cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />

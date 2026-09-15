@@ -3,24 +3,17 @@ import type { Notebook, NotebookCellData } from '../types';
 
 const STORAGE_KEY = 'mk_automata_notebooks_v1';
 
-// crea un cuaderno de trabajo inicial con identificador unico
-function createDefaultNotebook(title = 'Cuaderno Principal'): Notebook {
+// crea un notebook de trabajo inicial con identificador unico
+function createDefaultNotebook(title = 'Notebook Principal'): Notebook {
   return {
     id: `nb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     title,
     updatedAt: Date.now(),
-    cells: [
-      {
-        id: `cell_${Date.now()}`,
-        regex: '(a|b)*abb',
-        inputString: 'ababb',
-        selectedTab: 'minDfa',
-      },
-    ],
+    cells: [],
   };
 }
 
-// gestiona la persistencia y operaciones del cuaderno en localstorage
+// gestiona la persistencia y operaciones del notebook en localstorage
 export function useNotebookStore() {
   const [notebooks, setNotebooks] = React.useState<Notebook[]>(() => {
     try {
@@ -114,7 +107,7 @@ export function useNotebookStore() {
   };
 
   const createNewNotebook = (title?: string) => {
-    const nb = createDefaultNotebook(title ?? `Cuaderno ${notebooks.length + 1}`);
+    const nb = createDefaultNotebook(title ?? `Notebook ${notebooks.length + 1}`);
     setNotebooks((prev) => [...prev, nb]);
     setActiveNotebookId(nb.id);
     return nb.id;

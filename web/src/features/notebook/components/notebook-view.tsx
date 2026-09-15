@@ -48,11 +48,11 @@ export function NotebookView({ store, onBackToHome }: NotebookViewProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToHome}
-            title="Volver a mis cuadernos"
+            title="Volver a mis notebooks"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#232731] bg-[#0c0d12] hover:bg-[#161822] px-2.5 py-1.5 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Cuadernos</span>
+            <span>Notebooks</span>
           </button>
 
           <div
@@ -84,7 +84,7 @@ export function NotebookView({ store, onBackToHome }: NotebookViewProps) {
             <div
               onClick={() => setEditingTitle(true)}
               className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-amber-400 transition-colors cursor-pointer"
-              title="Clic para renombrar cuaderno"
+              title="Clic para renombrar notebook"
             >
               <span className="font-semibold">{currentNotebook.title}</span>
               <Edit2 className="w-3 h-3 text-slate-500" />
