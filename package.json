@@ -1,0 +1,19 @@
+{
+  "name": "mk-automata",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Analizador y procesador de autómatas finitos",
+  "type": "module",
+  "workspaces": [
+    "common",
+    "web"
+  ],
+  "scripts": {
+    "dev": "pnpm --prefix web dev",
+    "build:common": "pnpm --prefix common build",
+    "build:web": "pnpm --prefix web build",
+    "build": "pnpm run build:common && pnpm run build:web",
+    "test": "pnpm --prefix common test"
+  },
+  "packageManager": "pnpm@11.8.0"
+}
