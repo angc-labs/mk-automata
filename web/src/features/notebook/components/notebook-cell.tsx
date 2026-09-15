@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { AutomataEngine, type AutomataBundle } from 'mk-automata-lib';
 import { AutomataViewer, SimulationPlayer } from '@/modules/automata';
-import { Check, Copy, Edit2, Trash2 } from 'lucide-react';
+import { Check, Code, Copy, Edit2, Trash2, X } from 'lucide-react';
 import type { AutomatonViewType, NotebookCellData } from '../types';
 
 interface NotebookCellProps {
@@ -23,6 +23,7 @@ export function NotebookCell({
   const [stepIndex, setStepIndex] = React.useState(0);
   const [isEditingTitle, setIsEditingTitle] = React.useState(false);
   const [titleValue, setTitleValue] = React.useState(cell.title ?? `Celda ${index + 1}`);
+  const [showCodeDialog, setShowCodeDialog] = React.useState(false);
 
   React.useEffect(() => {
     setTitleValue(cell.title ?? `Celda ${index + 1}`);
@@ -62,6 +63,15 @@ export function NotebookCell({
       return null;
     }
   }, [compilation.bundle, cell.selectedTab, cell.inputString]);
+
+  const comparison = React.useMemo(() => {
+    if (!compilation.bundle || !cell.inputString) return null;
+    try {
+      return AutomataEngine.compare(cell.regex, cell.inputString);
+    } catch {
+      return null;
+    }
+  }, [compilation.bundle, cell.regex, cell.inputString]);
 
   React.useEffect(() => {
     setStepIndex(0);
@@ -104,6 +114,61 @@ export function NotebookCell({
     { id: 'directDfa', label: 'AFD Directo' },
     { id: 'nfa', label: 'AFN Thompson' },
   ];
+
+  const getTabVerdict = (tabId: AutomatonViewType): boolean | null => {
+    if (!comparison || !cell.inputString) return null;
+    switch (tabId) {
+      case 'nfa':
+        return comparison.nfaSimulation.accepted;
+      case 'dfa':
+        return comparison.dfaSubsetSimulation.accepted;
+      case 'directDfa':
+        return comparison.dfaDirectSimulation?.accepted ?? null;
+      case 'minDfa':
+      default:
+        return comparison.dfaMinimizedSimulation.accepted;
+    }
+  };
+
+  const acceptedCount = React.useMemo(() => {
+    if (!comparison || !cell.inputString) return null;
+    let count = 0;
+    if (comparison.nfaSimulation.accepted) count++;
+    if (comparison.dfaSubsetSimulation.accepted) count++;
+    if (comparison.dfaDirectSimulation?.accepted) count++;
+    if (comparison.dfaMinimizedSimulation.accepted) count++;
+    return count;
+  }, [comparison, cell.inputString]);
+
+  const activeDotCode = React.useMemo(() => {
+    if (!compilation.bundle) return '';
+    switch (cell.selectedTab) {
+      case 'nfa':
+        return compilation.bundle.dot.nfa;
+      case 'dfa':
+        return compilation.bundle.dot.dfa;
+      case 'directDfa':
+        return compilation.bundle.dot.directDfa;
+      case 'minDfa':
+      default:
+        return compilation.bundle.dot.minDfa;
+    }
+  }, [compilation.bundle, cell.selectedTab]);
+
+  const activeMermaidCode = React.useMemo(() => {
+    if (!compilation.bundle) return '';
+    switch (cell.selectedTab) {
+      case 'nfa':
+        return compilation.bundle.mermaid.nfa;
+      case 'dfa':
+        return compilation.bundle.mermaid.dfa;
+      case 'directDfa':
+        return compilation.bundle.mermaid.directDfa;
+      case 'minDfa':
+      default:
+        return compilation.bundle.mermaid.minDfa;
+    }
+  }, [compilation.bundle, cell.selectedTab]);
 
   return (
     <div className="rounded-2xl border border-[#1b1e27] bg-[#0c0d12] p-5 space-y-4 shadow-md">
@@ -158,39 +223,44 @@ export function NotebookCell({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
         <div className="space-y-1.5">
-          <label className="text-xs font-mono text-slate-400">Expresión Regular (r)</label>
+          <div className="flex items-center justify-between h-5">
+            <span className="text-xs font-mono text-slate-400">Expresión Regular (r)</span>
+            <span className="text-[11px] font-mono text-slate-500">épsilon: ε</span>
+          </div>
           <div className="relative flex items-center">
             <input
               type="text"
               value={cell.regex}
               onChange={(e) => onUpdate({ regex: e.target.value })}
               placeholder="Ej: (a|b)*abb"
-              className="w-full rounded-lg border border-[#1f222b] bg-[#07080a] px-3 py-2 pr-16 text-xs font-mono text-slate-100 placeholder:text-slate-600 focus:border-slate-500 focus:outline-none transition-colors"
+              className="w-full h-10 rounded-lg border border-[#1f222b] bg-[#07080a] px-3 pr-16 text-xs font-mono text-slate-100 placeholder:text-slate-600 focus:border-slate-500 focus:outline-none transition-colors"
             />
-            <span className="absolute right-2 rounded border border-[#232731] bg-[#14161f] px-2 py-0.5 text-[11px] font-mono text-slate-400 select-none">
+            <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#232731] bg-[#14161f] px-2 py-0.5 text-[11px] font-mono text-slate-400 select-none pointer-events-none">
               RegEx
             </span>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-mono text-slate-400">Cadena a evaluar (w)</label>
+          <div className="flex items-center justify-between h-5">
+            <span className="text-xs font-mono text-slate-400">Cadena a evaluar (w)</span>
+          </div>
           <div className="relative flex items-center">
             <input
               type="text"
               value={cell.inputString}
               onChange={(e) => onUpdate({ inputString: e.target.value })}
               placeholder="Ej: ababb"
-              className="w-full rounded-lg border border-[#1f222b] bg-[#07080a] px-3 py-2 pr-20 text-xs font-mono text-slate-100 placeholder:text-slate-600 focus:border-slate-500 focus:outline-none transition-colors"
+              className="w-full h-10 rounded-lg border border-[#1f222b] bg-[#07080a] px-3 pr-20 text-xs font-mono text-slate-100 placeholder:text-slate-600 focus:border-slate-500 focus:outline-none transition-colors"
             />
             {simulation && (
               <span
-                className={`absolute right-2 rounded border px-2 py-0.5 text-[11px] font-mono select-none ${
+                className={`absolute right-2 top-1/2 -translate-y-1/2 rounded border px-2 py-0.5 text-[11px] font-mono select-none pointer-events-none ${
                   simulation.accepted
-                    ? 'border-emerald-800/80 bg-emerald-950/40 text-emerald-400'
-                    : 'border-red-800/80 bg-red-950/40 text-red-400'
+                    ? 'border-emerald-800/80 bg-emerald-950/50 text-emerald-400'
+                    : 'border-red-800/80 bg-red-950/50 text-red-400'
                 }`}
               >
                 {simulation.accepted ? 'Válida' : 'Inválida'}
@@ -216,28 +286,96 @@ export function NotebookCell({
 
       {compilation.bundle && (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="inline-flex rounded-lg border border-[#232731] bg-[#12141c] p-1 gap-1">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => onUpdate({ selectedTab: tab.id })}
-                  className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
-                    cell.selectedTab === tab.id
-                      ? 'bg-[#222735] text-white font-medium shadow-xs'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="inline-flex flex-wrap items-center rounded-lg border border-[#232731] bg-[#12141c] p-1 gap-1">
+              {tabs.map((tab) => {
+                const verdict = getTabVerdict(tab.id);
+                const isSelected = cell.selectedTab === tab.id;
+
+                let colorClasses = 'text-slate-400 hover:text-slate-200 border-transparent';
+
+                if (verdict === true) {
+                  colorClasses = isSelected
+                    ? 'bg-emerald-900/90 text-white border-emerald-400 ring-2 ring-emerald-400/80 font-bold shadow-xs'
+                    : 'bg-emerald-950/60 text-emerald-300 border-emerald-600/80 hover:bg-emerald-900/50';
+                } else if (verdict === false) {
+                  colorClasses = isSelected
+                    ? 'bg-red-900/90 text-white border-red-400 ring-2 ring-red-400/80 font-bold shadow-xs'
+                    : 'bg-red-950/60 text-red-300 border-red-600/80 hover:bg-red-900/50';
+                } else if (isSelected) {
+                  colorClasses = 'bg-[#222735] text-white font-medium border-[#333a4d] shadow-xs';
+                }
+
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => onUpdate({ selectedTab: tab.id })}
+                    className={`px-3 py-1.5 text-xs font-mono rounded-md border transition-all cursor-pointer ${colorClasses}`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
+
+            {acceptedCount !== null && (
+              <span
+                className={`px-2 py-1 text-sm font-mono font-bold select-none ${
+                  acceptedCount === 4
+                    ? 'text-emerald-400'
+                    : acceptedCount > 0
+                    ? 'text-emerald-400'
+                    : 'text-red-400'
+                }`}
+              >
+                {acceptedCount}/4
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setShowCodeDialog(!showCodeDialog)}
+              title="Ver código fuente DOT y Mermaid"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#232731] bg-[#12141c] hover:bg-[#181b24] px-3 py-1.5 text-xs font-mono text-slate-300 transition-colors cursor-pointer"
+            >
+              <Code className="w-3.5 h-3.5 text-slate-400" />
+              <span>DOT / Mermaid</span>
+            </button>
 
             <div className="inline-flex items-center rounded-lg border border-[#2d2518] bg-[#17140f] px-3 py-1.5 text-xs font-mono text-amber-400">
               <span>Postfix:&nbsp;</span>
               <span className="font-semibold">{compilation.bundle.postfix}</span>
             </div>
           </div>
+
+          {showCodeDialog && (
+            <div className="rounded-xl border border-[#232731] bg-[#08090d] p-4 space-y-3 text-xs font-mono">
+              <div className="flex items-center justify-between border-b border-[#1b1e27] pb-2">
+                <span className="text-slate-300 font-semibold">Código Graphviz DOT y Mermaid</span>
+                <button
+                  onClick={() => setShowCodeDialog(false)}
+                  className="text-slate-400 hover:text-white p-1 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <span className="text-slate-400">Graphviz (DOT):</span>
+                  <pre className="p-2.5 rounded bg-[#040406] border border-[#181a22] text-[11px] text-slate-300 overflow-x-auto max-h-48">
+                    {activeDotCode}
+                  </pre>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-slate-400">Mermaid:</span>
+                  <pre className="p-2.5 rounded bg-[#040406] border border-[#181a22] text-[11px] text-slate-300 overflow-x-auto max-h-48">
+                    {activeMermaidCode}
+                  </pre>
+                </div>
+              </div>
+            </div>
+          )}
 
           {activeGraph && (
             <AutomataViewer

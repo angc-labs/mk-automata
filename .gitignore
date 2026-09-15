@@ -5,3 +5,4 @@ dist/
 *.tsbuildinfo
 common/planing.md
 web/planing.md
+docs/
