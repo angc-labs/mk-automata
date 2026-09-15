@@ -5,4 +5,5 @@ dist/
 *.tsbuildinfo
 common/planing.md
 web/planing.md
+mcp-server/planing.md
 docs/
