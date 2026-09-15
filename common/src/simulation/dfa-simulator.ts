@@ -3,7 +3,7 @@ import type { StateId } from '../core/types.js';
 
 // simula la ejecucion de una cadena sobre un automata finito determinista
 export function simulateDfa(dfa: DfaDto, input: string): SimulationResultDto {
-  const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const startTime = Date.now();
   const acceptSet = new Set<StateId>(dfa.acceptStates);
   const steps: SimulationStepDto[] = [];
 
@@ -58,7 +58,7 @@ export function simulateDfa(dfa: DfaDto, input: string): SimulationResultDto {
   }
 
   const accepted = fullyConsumed && currentState !== null && acceptSet.has(currentState);
-  const endTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const endTime = Date.now();
 
   return {
     automatonType: 'DFA',

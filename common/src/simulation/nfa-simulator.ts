@@ -5,7 +5,7 @@ import { move } from '../automata/operations/move.js';
 
 // simula la ejecucion de una cadena sobre un automata finito no determinista
 export function simulateNfa(nfa: NfaDto, input: string): SimulationResultDto {
-  const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const startTime = Date.now();
   const acceptSet = new Set<StateId>(nfa.acceptStates);
   const steps: SimulationStepDto[] = [];
 
@@ -41,7 +41,7 @@ export function simulateNfa(nfa: NfaDto, input: string): SimulationResultDto {
   }
 
   const accepted = currentStates.some((s) => acceptSet.has(s));
-  const endTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const endTime = Date.now();
 
   return {
     automatonType: 'NFA',
