@@ -4,7 +4,7 @@ import type { Notebook, NotebookCellData } from '../types';
 const STORAGE_KEY = 'mk_automata_notebooks_v1';
 
 // crea un cuaderno de trabajo inicial con identificador unico
-function createDefaultNotebook(title = 'Mi Cuaderno de Autómatas'): Notebook {
+function createDefaultNotebook(title = 'Cuaderno Principal'): Notebook {
   return {
     id: `nb_${Date.now()}`,
     title,
@@ -111,6 +111,21 @@ export function useNotebookStore() {
     setActiveNotebookId(nb.id);
   };
 
+  const renameNotebook = (id: string, newTitle: string) => {
+    setNotebooks((prev) =>
+      prev.map((nb) => (nb.id === id ? { ...nb, title: newTitle, updatedAt: Date.now() } : nb))
+    );
+  };
+
+  const deleteNotebook = (id: string) => {
+    if (notebooks.length <= 1) return;
+    const remaining = notebooks.filter((nb) => nb.id !== id);
+    setNotebooks(remaining);
+    if (activeNotebookId === id) {
+      setActiveNotebookId(remaining[0].id);
+    }
+  };
+
   return {
     notebooks,
     currentNotebook,
@@ -122,5 +137,7 @@ export function useNotebookStore() {
     duplicateCell,
     clearNotebook,
     createNewNotebook,
+    renameNotebook,
+    deleteNotebook,
   };
 }

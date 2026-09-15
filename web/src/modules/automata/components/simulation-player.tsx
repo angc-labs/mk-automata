@@ -1,8 +1,5 @@
 import * as React from 'react';
 import type { SimulationResultDto } from 'mk-automata-lib';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 
 export interface SimulationPlayerProps {
@@ -11,7 +8,7 @@ export interface SimulationPlayerProps {
   onStepChange: (index: number) => void;
 }
 
-// barra de reproduccion y control de simulación paso a paso
+// barra de reproduccion de simulacion con controles minimalistas
 export function SimulationPlayer({
   simulation,
   currentStepIndex,
@@ -73,71 +70,73 @@ export function SimulationPlayer({
     }
   };
 
+  const explanationText =
+    currentStepIndex === 0
+      ? `inicio: ${currentStep?.currentStates.join(', ') ?? 'q0'}`
+      : currentStep?.explanation ?? `paso ${currentStepIndex + 1}`;
+
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-card p-3 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <Button variant="outline" size="icon" onClick={handleReset} title="Repetir simulación">
-            <RotateCcw className="h-4 w-4" />
-          </Button>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1c1f28] bg-[#0c0d12] px-4 py-3 shadow-sm">
+      <div className="flex items-center gap-1.5">
+        <button
+          onClick={handleReset}
+          title="Repetir simulación"
+          className="h-8 w-8 rounded-md border border-[#232731] bg-[#14161d] text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+        </button>
 
-          <Button variant="outline" size="icon" onClick={handlePrev} disabled={currentStepIndex === 0}>
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
+        <button
+          onClick={handlePrev}
+          disabled={currentStepIndex === 0}
+          className="h-8 w-8 rounded-md border border-[#232731] bg-[#14161d] text-slate-300 hover:text-white disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
 
-          <Button
-            variant={isPlaying ? 'secondary' : 'default'}
-            size="sm"
-            onClick={handleTogglePlay}
-            className="w-20"
-          >
-            {isPlaying ? (
-              <>
-                <Pause className="mr-1 h-3.5 w-3.5" /> Pausa
-              </>
-            ) : (
-              <>
-                <Play className="mr-1 h-3.5 w-3.5" /> Correr
-              </>
-            )}
-          </Button>
+        <button
+          onClick={handleTogglePlay}
+          className="h-8 px-3.5 rounded-md bg-white text-black hover:bg-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+        >
+          {isPlaying ? (
+            <>
+              <Pause className="h-3.5 w-3.5 fill-black" /> Pausa
+            </>
+          ) : (
+            <>
+              <Play className="h-3.5 w-3.5 fill-black" /> Correr
+            </>
+          )}
+        </button>
 
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={handleNext}
-            disabled={currentStepIndex >= totalSteps - 1}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground whitespace-nowrap">
-            Paso {currentStepIndex + 1} de {totalSteps}
-          </span>
-
-          <Badge variant={simulation.accepted ? 'success' : 'destructive'}>
-            {simulation.accepted ? 'Cadena Aceptada' : 'Cadena Rechazada'}
-          </Badge>
-        </div>
+        <button
+          onClick={handleNext}
+          disabled={currentStepIndex >= totalSteps - 1}
+          className="h-8 w-8 rounded-md border border-[#232731] bg-[#14161d] text-slate-300 hover:text-white disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="text-xs text-muted-foreground whitespace-nowrap">Velocidad:</span>
-        <Slider
-          value={2100 - speedMs}
-          onValueChange={(val) => setSpeedMs(2100 - val)}
+        <span className="text-xs font-mono text-slate-400 whitespace-nowrap">Velocidad:</span>
+        <input
+          type="range"
           min={200}
           max={1900}
           step={100}
-          className="w-32"
+          value={2100 - speedMs}
+          onChange={(e) => setSpeedMs(2100 - Number(e.target.value))}
+          className="w-24 h-1.5 bg-[#232731] rounded-lg appearance-none cursor-pointer accent-amber-500"
         />
-        {currentStep?.explanation && (
-          <p className="text-xs font-mono text-slate-600 dark:text-slate-300 truncate">
-            {currentStep.explanation}
-          </p>
-        )}
+
+        <div className="rounded-md border border-[#232731] bg-[#13151d] px-2.5 py-1 text-xs font-mono text-slate-300 max-w-[240px] truncate">
+          {explanationText}
+        </div>
+      </div>
+
+      <div className="text-xs font-mono text-slate-400 whitespace-nowrap">
+        Paso {currentStepIndex + 1}/{totalSteps}
       </div>
     </div>
   );

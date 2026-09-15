@@ -1,21 +1,26 @@
 import * as React from 'react';
-import { Button } from '@/components/ui/button';
 import { useNotebookStore } from '../hooks/use-notebook-store';
 import { EmptyNotebook } from './empty-notebook';
 import { NotebookCell } from './notebook-cell';
 import { BatchDialog } from './batch-dialog';
-import { Plus, FileText, Trash2, BookOpen } from 'lucide-react';
+import { NotebookSelector } from './notebook-selector';
+import { FileText, Plus, Trash2 } from 'lucide-react';
 
 // vista principal del entorno interactivo de notebooks
 export function NotebookView() {
   const {
+    notebooks,
     currentNotebook,
+    activeNotebookId,
+    setActiveNotebookId,
     addCell,
     updateCell,
     removeCell,
     duplicateCell,
     clearNotebook,
     createNewNotebook,
+    renameNotebook,
+    deleteNotebook,
   } = useNotebookStore();
 
   const [batchOpen, setBatchOpen] = React.useState(false);
@@ -25,44 +30,57 @@ export function NotebookView() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-xs">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">{currentNotebook.title}</h1>
-            <p className="text-xs text-muted-foreground">
-              Laboratorio de experimentación de autómatas finitos
-            </p>
-          </div>
+    <div className="min-h-screen bg-[#050507] text-slate-100 font-mono px-4 py-5 max-w-6xl mx-auto space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#181a22]">
+        <div className="text-amber-500 font-bold text-sm tracking-tight select-none">
+          mk-automata
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setBatchOpen(true)}>
-            <FileText className="mr-1.5 h-3.5 w-3.5" /> Procesar Lote
-          </Button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setBatchOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#232731] bg-[#0f1117] hover:bg-[#161822] px-3 py-1.5 text-xs text-slate-200 transition-colors cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5 text-slate-400" />
+            <span>Procesar Lote</span>
+          </button>
 
-          <Button variant="outline" size="sm" onClick={() => createNewNotebook()}>
-            Nuevo Cuaderno
-          </Button>
+          <button
+            onClick={() => createNewNotebook()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#232731] bg-[#0f1117] hover:bg-[#161822] px-3 py-1.5 text-xs text-slate-200 transition-colors cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 text-slate-400" />
+            <span>Nuevo Cuaderno</span>
+          </button>
 
-          {currentNotebook.cells.length > 0 && (
-            <>
-              <Button variant="ghost" size="sm" onClick={clearNotebook} className="text-muted-foreground hover:text-red-500">
-                <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Limpiar
-              </Button>
+          <button
+            onClick={clearNotebook}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#232731] bg-[#0f1117] hover:bg-[#161822] px-3 py-1.5 text-xs text-slate-200 transition-colors cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5 text-slate-400" />
+            <span>Limpiar</span>
+          </button>
 
-              <Button size="sm" onClick={() => addCell()}>
-                <Plus className="mr-1.5 h-4 w-4" /> Agregar Celda
-              </Button>
-            </>
-          )}
+          <button
+            onClick={() => addCell()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-slate-200 text-black font-semibold px-3.5 py-1.5 text-xs transition-colors cursor-pointer shadow-sm"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Agregar Celda</span>
+          </button>
         </div>
       </header>
 
-      <main className="space-y-6">
+      <NotebookSelector
+        notebooks={notebooks}
+        activeNotebookId={activeNotebookId}
+        onSelectNotebook={setActiveNotebookId}
+        onCreateNotebook={() => createNewNotebook()}
+        onDeleteNotebook={deleteNotebook}
+        onRenameNotebook={renameNotebook}
+      />
+
+      <main className="space-y-6 pt-1">
         {currentNotebook.cells.length === 0 ? (
           <EmptyNotebook onCreateAutomaton={() => addCell('(a|b)*abb', 'ababb')} />
         ) : (
@@ -78,10 +96,14 @@ export function NotebookView() {
               />
             ))}
 
-            <div className="flex justify-center pt-2">
-              <Button variant="outline" onClick={() => addCell()} className="border-dashed">
-                <Plus className="mr-2 h-4 w-4" /> Agregar otra celda
-              </Button>
+            <div className="flex justify-center pt-2 pb-6">
+              <button
+                onClick={() => addCell()}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#232731] bg-[#0c0d12] hover:bg-[#141620] px-5 py-2 text-xs font-mono text-slate-300 transition-colors cursor-pointer shadow-xs"
+              >
+                <Plus className="w-4 h-4 text-slate-400" />
+                <span>Agregar otra celda</span>
+              </button>
             </div>
           </>
         )}

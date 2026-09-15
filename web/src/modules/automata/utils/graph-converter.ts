@@ -7,7 +7,7 @@ export interface ConvertGraphResult {
   edges: Edge[];
 }
 
-// convierte un grafo dto en nodos y aristas para react flow
+// convierte un grafo dto en nodos y aristas estilizados con tema oscuro
 export function convertGraphToFlow(
   graph: GraphJsonDto,
   activeStateIds: string[] = []
@@ -46,6 +46,7 @@ export function convertGraphToFlow(
     const [source, target] = key.split('__');
     const label = symbols.join(', ');
     const isSelfLoop = source === target;
+    const isTraversed = activeSet.has(target);
 
     rawEdges.push({
       id: `edge_${edgeIndex++}`,
@@ -53,11 +54,26 @@ export function convertGraphToFlow(
       target,
       label,
       type: isSelfLoop ? 'smoothstep' : 'bezier',
-      animated: false,
-      style: { strokeWidth: 1.8, stroke: '#64748b' },
-      labelStyle: { fill: '#1e293b', fontWeight: 600, fontSize: 11 },
-      labelBgStyle: { fill: '#f8fafc', rx: 3, ry: 3 },
-      labelBgPadding: [3, 2],
+      animated: isTraversed,
+      style: {
+        strokeWidth: isTraversed ? 2.2 : 1.6,
+        stroke: isTraversed ? '#f59e0b' : '#334155',
+        strokeDasharray: isTraversed ? '6,4' : undefined,
+      },
+      labelStyle: {
+        fill: isTraversed ? '#f59e0b' : '#94a3b8',
+        fontWeight: 600,
+        fontSize: 11,
+        fontFamily: 'monospace',
+      },
+      labelBgStyle: {
+        fill: '#0f172a',
+        stroke: isTraversed ? '#f59e0b' : '#1e293b',
+        strokeWidth: 1,
+        rx: 4,
+        ry: 4,
+      },
+      labelBgPadding: [6, 4],
     });
   });
 
