@@ -1,5 +1,5 @@
 {
-  "name": "automata-custom-lib",
+  "name": "mk-automata-lib",
   "version": "1.0.0",
   "description": "Agnostic automata library for regular expressions, NFA, DFA, Hopcroft minimization, direct DFA and simulations",
   "main": "dist/index.js",
