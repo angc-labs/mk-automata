@@ -28,16 +28,18 @@ export function simulateNfa(nfa: NfaDto, input: string): SimulationResultDto {
     const nextStates = Array.from(currentSet).sort();
     const remainingInput = input.slice(i + 1);
 
+    const prevStates = currentStates;
+    currentStates = nextStates;
+
     steps.push({
       stepIndex: i + 1,
       currentStates,
       consumedSymbol: symbol,
       remainingInput,
       nextStates,
+      previousStates: prevStates,
       explanation: `simbolo '${symbol}' transiciona a: {${nextStates.join(', ')}}`,
     });
-
-    currentStates = nextStates;
   }
 
   const accepted = currentStates.some((s) => acceptSet.has(s));

@@ -2,6 +2,12 @@ import type { GraphJsonDto } from 'mk-automata-lib';
 import { MarkerType, type Edge, type Node } from '@xyflow/react';
 import { computeDagreLayout } from '../layout/dagre-layout';
 
+export interface ActiveTransitionInfo {
+  source?: string[];
+  target?: string[];
+  symbol?: string | null;
+}
+
 export interface ConvertGraphResult {
   nodes: Node[];
   edges: Edge[];
@@ -10,7 +16,8 @@ export interface ConvertGraphResult {
 // convierte un grafo dto en nodos y aristas estilizados con tema oscuro
 export function convertGraphToFlow(
   graph: GraphJsonDto,
-  activeStateIds: string[] = []
+  activeStateIds: string[] = [],
+  activeTransition?: ActiveTransitionInfo
 ): ConvertGraphResult {
   if (!graph || !Array.isArray(graph.nodes)) {
     return { nodes: [], edges: [] };
@@ -60,7 +67,14 @@ export function convertGraphToFlow(
     const [source, target] = key.split('__');
     const label = symbols.join(', ');
     const isSelfLoop = source === target;
-    const isTraversed = activeSet.has(target);
+
+    let isTraversed = false;
+    if (activeTransition && activeTransition.source && activeTransition.target) {
+      isTraversed =
+        activeTransition.source.includes(source) &&
+        activeTransition.target.includes(target) &&
+        (!activeTransition.symbol || symbols.includes(activeTransition.symbol));
+    }
 
     const sourceNode = nodeMap.get(source);
     const targetNode = nodeMap.get(target);

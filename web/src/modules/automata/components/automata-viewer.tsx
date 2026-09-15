@@ -13,7 +13,7 @@ import {
   type NodeTypes,
 } from '@xyflow/react';
 import { StateNode } from '../nodes/state-node';
-import { convertGraphToFlow } from '../utils/graph-converter';
+import { convertGraphToFlow, type ActiveTransitionInfo } from '../utils/graph-converter';
 import { Plus, Minus, Maximize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +24,7 @@ const nodeTypes: NodeTypes = {
 interface AutomataViewerContentProps {
   graph: GraphJsonDto;
   activeStateIds?: string[];
+  activeTransition?: ActiveTransitionInfo;
   className?: string;
 }
 
@@ -31,18 +32,26 @@ interface AutomataViewerContentProps {
 function AutomataViewerContent({
   graph,
   activeStateIds = [],
+  activeTransition,
   className,
 }: AutomataViewerContentProps) {
   const { fitView, zoomIn, zoomOut } = useReactFlow();
-  const initial = React.useMemo(() => convertGraphToFlow(graph, activeStateIds), [graph]);
+  const initial = React.useMemo(
+    () => convertGraphToFlow(graph, activeStateIds, activeTransition),
+    [graph]
+  );
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(initial.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges);
 
   React.useEffect(() => {
-    const { nodes: flowNodes, edges: flowEdges } = convertGraphToFlow(graph, activeStateIds);
+    const { nodes: flowNodes, edges: flowEdges } = convertGraphToFlow(
+      graph,
+      activeStateIds,
+      activeTransition
+    );
     setNodes(flowNodes);
     setEdges(flowEdges);
-  }, [graph, activeStateIds, setNodes, setEdges]);
+  }, [graph, activeStateIds, activeTransition, setNodes, setEdges]);
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -108,11 +117,17 @@ function AutomataViewerContent({
 export interface AutomataViewerProps {
   graph: GraphJsonDto;
   activeStateIds?: string[];
+  activeTransition?: ActiveTransitionInfo;
   className?: string;
 }
 
 // visualizador de automatas con estetica dark inspirada en terminal
-export function AutomataViewer({ graph, activeStateIds, className }: AutomataViewerProps) {
+export function AutomataViewer({
+  graph,
+  activeStateIds,
+  activeTransition,
+  className,
+}: AutomataViewerProps) {
   const graphKey = React.useMemo(() => {
     const nodeIds = (graph?.nodes || []).map((n) => n.id).join('-');
     const edgeLen = graph?.edges?.length || 0;
@@ -121,7 +136,12 @@ export function AutomataViewer({ graph, activeStateIds, className }: AutomataVie
 
   return (
     <ReactFlowProvider key={graphKey}>
-      <AutomataViewerContent graph={graph} activeStateIds={activeStateIds} className={className} />
+      <AutomataViewerContent
+        graph={graph}
+        activeStateIds={activeStateIds}
+        activeTransition={activeTransition}
+        className={className}
+      />
     </ReactFlowProvider>
   );
 }

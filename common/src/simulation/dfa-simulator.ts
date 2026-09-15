@@ -34,10 +34,11 @@ export function simulateDfa(dfa: DfaDto, input: string): SimulationResultDto {
     if (!nextState) {
       steps.push({
         stepIndex: i + 1,
-        currentStates: [currentState],
+        currentStates: [],
         consumedSymbol: symbol,
         remainingInput,
         nextStates: [],
+        previousStates: [currentState],
         explanation: `sin transicion definida para el simbolo '${symbol}' desde ${currentState}`,
       });
       currentState = null;
@@ -45,16 +46,18 @@ export function simulateDfa(dfa: DfaDto, input: string): SimulationResultDto {
       break;
     }
 
+    const prev = currentState;
+    currentState = nextState;
+
     steps.push({
       stepIndex: i + 1,
       currentStates: [currentState],
       consumedSymbol: symbol,
       remainingInput,
-      nextStates: [nextState],
-      explanation: `transicion con '${symbol}' de ${currentState} a ${nextState}`,
+      nextStates: [currentState],
+      previousStates: [prev],
+      explanation: `transicion con '${symbol}' de ${prev} a ${currentState}`,
     });
-
-    currentState = nextState;
   }
 
   const accepted = fullyConsumed && currentState !== null && acceptSet.has(currentState);

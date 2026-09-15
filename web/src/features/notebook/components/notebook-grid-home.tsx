@@ -73,23 +73,6 @@ export function NotebookGridHome({
       </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <button
-          onClick={onCreateNotebook}
-          className="h-56 rounded-2xl border-2 border-dashed border-[#1f222b] hover:border-amber-500/50 bg-[#0a0b10] hover:bg-[#0f1118] p-6 flex flex-col items-center justify-center gap-3 text-slate-400 hover:text-amber-400 transition-all cursor-pointer group shadow-xs"
-        >
-          <div className="w-12 h-12 rounded-full border border-[#232731] group-hover:border-amber-500/50 bg-[#12141c] flex items-center justify-center transition-colors">
-            <Plus className="w-6 h-6" />
-          </div>
-          <div className="text-center">
-            <span className="text-sm font-semibold text-slate-200 group-hover:text-amber-300 block">
-              Crear Nuevo Cuaderno
-            </span>
-            <span className="text-xs text-slate-400 mt-1 block">
-              Inicia con una celda de autómata
-            </span>
-          </div>
-        </button>
-
         {notebooks.map((nb) => {
           const isEditing = editingId === nb.id;
           const formattedDate = new Date(nb.updatedAt).toLocaleDateString('es-ES', {

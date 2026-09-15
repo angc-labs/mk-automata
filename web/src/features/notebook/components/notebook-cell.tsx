@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { AutomataEngine, type AutomataBundle } from 'mk-automata-lib';
 import { AutomataViewer, SimulationPlayer } from '@/modules/automata';
-import { Copy, Trash2 } from 'lucide-react';
+import { Check, Copy, Edit2, Trash2 } from 'lucide-react';
 import type { AutomatonViewType, NotebookCellData } from '../types';
 
 interface NotebookCellProps {
@@ -21,6 +21,19 @@ export function NotebookCell({
   onDelete,
 }: NotebookCellProps) {
   const [stepIndex, setStepIndex] = React.useState(0);
+  const [isEditingTitle, setIsEditingTitle] = React.useState(false);
+  const [titleValue, setTitleValue] = React.useState(cell.title ?? `Celda ${index + 1}`);
+
+  React.useEffect(() => {
+    setTitleValue(cell.title ?? `Celda ${index + 1}`);
+  }, [cell.title, index]);
+
+  const handleSaveTitle = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const finalTitle = titleValue.trim() || `Celda ${index + 1}`;
+    onUpdate({ title: finalTitle });
+    setIsEditingTitle(false);
+  };
 
   const compilation = React.useMemo<{ bundle: AutomataBundle | null; error: string | null }>(() => {
     try {
@@ -33,7 +46,7 @@ export function NotebookCell({
   }, [cell.regex]);
 
   const simulation = React.useMemo(() => {
-    if (!compilation.bundle) return null;
+    if (!compilation.bundle || !cell.inputString) return null;
     try {
       const automaton =
         cell.selectedTab === 'nfa'
@@ -69,11 +82,21 @@ export function NotebookCell({
     }
   }, [compilation.bundle, cell.selectedTab]);
 
+  const currentStep = simulation?.executionSteps[stepIndex];
+
   const activeStates = React.useMemo(() => {
-    if (!simulation) return [];
-    const step = simulation.executionSteps[stepIndex];
-    return step ? step.currentStates : [];
-  }, [simulation, stepIndex]);
+    if (!currentStep) return [];
+    return currentStep.currentStates;
+  }, [currentStep]);
+
+  const activeTransition = React.useMemo(() => {
+    if (!currentStep || stepIndex === 0 || !currentStep.previousStates) return undefined;
+    return {
+      source: currentStep.previousStates,
+      target: currentStep.currentStates,
+      symbol: currentStep.consumedSymbol,
+    };
+  }, [currentStep, stepIndex]);
 
   const tabs: { id: AutomatonViewType; label: string }[] = [
     { id: 'minDfa', label: 'AFD Mínimo (Hopcroft)' },
@@ -85,9 +108,37 @@ export function NotebookCell({
   return (
     <div className="rounded-2xl border border-[#1b1e27] bg-[#0c0d12] p-5 space-y-4 shadow-md">
       <div className="flex items-center justify-between">
-        <div className="inline-flex items-center rounded-md border border-[#232731] bg-[#12141c] px-3 py-1 text-xs font-mono text-slate-300 select-none">
-          [{index + 1}] Celda de autómata
-        </div>
+        {isEditingTitle ? (
+          <form onSubmit={handleSaveTitle} className="inline-flex items-center gap-1.5">
+            <span className="text-xs font-mono text-slate-500">[{index + 1}]</span>
+            <input
+              type="text"
+              value={titleValue}
+              onChange={(e) => setTitleValue(e.target.value)}
+              autoFocus
+              onBlur={() => handleSaveTitle()}
+              className="bg-[#050507] border border-amber-500/80 rounded px-2 py-0.5 text-xs font-mono text-slate-100 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="p-1 text-emerald-400 hover:text-emerald-300 cursor-pointer"
+            >
+              <Check className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        ) : (
+          <div
+            onClick={() => setIsEditingTitle(true)}
+            title="Clic para editar título de celda"
+            className="inline-flex items-center gap-2 rounded-md border border-[#232731] bg-[#12141c] hover:border-amber-500/50 hover:bg-[#181a24] px-3 py-1 text-xs font-mono text-slate-300 cursor-pointer transition-colors select-none group"
+          >
+            <span className="text-slate-500">[{index + 1}]</span>
+            <span className="font-semibold text-slate-200 group-hover:text-amber-300">
+              {cell.title ?? `Celda ${index + 1}`}
+            </span>
+            <Edit2 className="w-3 h-3 text-slate-500 group-hover:text-amber-400" />
+          </div>
+        )}
 
         <div className="flex items-center gap-1">
           <button
@@ -115,7 +166,7 @@ export function NotebookCell({
               type="text"
               value={cell.regex}
               onChange={(e) => onUpdate({ regex: e.target.value })}
-              placeholder="(a|b)*abb"
+              placeholder="Ej: (a|b)*abb"
               className="w-full rounded-lg border border-[#1f222b] bg-[#07080a] px-3 py-2 pr-16 text-xs font-mono text-slate-100 placeholder:text-slate-600 focus:border-slate-500 focus:outline-none transition-colors"
             />
             <span className="absolute right-2 rounded border border-[#232731] bg-[#14161f] px-2 py-0.5 text-[11px] font-mono text-slate-400 select-none">
@@ -131,7 +182,7 @@ export function NotebookCell({
               type="text"
               value={cell.inputString}
               onChange={(e) => onUpdate({ inputString: e.target.value })}
-              placeholder="ababb"
+              placeholder="Ej: ababb"
               className="w-full rounded-lg border border-[#1f222b] bg-[#07080a] px-3 py-2 pr-20 text-xs font-mono text-slate-100 placeholder:text-slate-600 focus:border-slate-500 focus:outline-none transition-colors"
             />
             {simulation && (
@@ -152,6 +203,14 @@ export function NotebookCell({
       {compilation.error && (
         <div className="rounded-lg border border-red-900/60 bg-red-950/20 p-3 text-xs font-mono text-red-400">
           {compilation.error}
+        </div>
+      )}
+
+      {!cell.regex.trim() && (
+        <div className="rounded-xl border border-dashed border-[#1e212b] bg-[#07080a] py-10 px-4 text-center space-y-1 select-none">
+          <p className="text-xs font-mono text-slate-500">
+            Celda vacía. Ingresa una expresión regular para generar el autómata.
+          </p>
         </div>
       )}
 
@@ -181,7 +240,12 @@ export function NotebookCell({
           </div>
 
           {activeGraph && (
-            <AutomataViewer graph={activeGraph} activeStateIds={activeStates} className="w-full h-[440px]" />
+            <AutomataViewer
+              graph={activeGraph}
+              activeStateIds={activeStates}
+              activeTransition={activeTransition}
+              className="w-full h-[440px]"
+            />
           )}
 
           <SimulationPlayer

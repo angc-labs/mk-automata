@@ -121,7 +121,7 @@ export function NotebookView({ store, onBackToHome }: NotebookViewProps) {
 
       <main className="space-y-6 pt-1">
         {currentNotebook.cells.length === 0 ? (
-          <EmptyNotebook onCreateAutomaton={() => addCell('(a|b)*abb', 'ababb')} />
+          <EmptyNotebook onCreateAutomaton={() => addCell()} />
         ) : (
           <>
             {currentNotebook.cells.map((cell, idx) => (

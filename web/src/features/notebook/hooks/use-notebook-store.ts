@@ -53,9 +53,10 @@ export function useNotebookStore() {
     );
   };
 
-  const addCell = (regex = '(a|b)*abb', inputString = 'ababb') => {
+  const addCell = (regex = '', inputString = '', title?: string) => {
     const newCell: NotebookCellData = {
       id: `cell_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title: title ?? `Celda ${currentNotebook.cells.length + 1}`,
       regex,
       inputString,
       selectedTab: 'minDfa',

@@ -2,6 +2,7 @@ export type AutomatonViewType = 'nfa' | 'dfa' | 'minDfa' | 'directDfa';
 
 export interface NotebookCellData {
   id: string;
+  title?: string;
   regex: string;
   inputString: string;
   selectedTab: AutomatonViewType;

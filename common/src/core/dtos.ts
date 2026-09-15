@@ -46,6 +46,7 @@ export interface SimulationStepDto {
   readonly remainingInput: string;
   readonly nextStates: StateId[];
   readonly explanation?: string;
+  readonly previousStates?: StateId[];
 }
 
 export interface SimulationResultDto {
