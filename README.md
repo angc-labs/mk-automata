@@ -98,7 +98,9 @@ docker compose down
 
 ## Video 
 
-- **Enlace**:  
+- **Enlace**:
+
+https://youtu.be/chFIRhFU9ng
 
 ---
 
