@@ -12,7 +12,7 @@
     "dev": "pnpm --prefix web dev",
     "build:common": "pnpm --prefix common build",
     "build:web": "pnpm --prefix web build",
-    "build": "pnpm run build:common && pnpm run build:web",
+    "build": "pnpm run build:web",
     "test": "pnpm --prefix common test"
   },
   "packageManager": "pnpm@11.8.0"
